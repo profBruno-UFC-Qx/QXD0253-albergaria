@@ -11,85 +11,46 @@ import {
 } from './auth.js';
 import { inicializarFavoritos } from './favoritos.js';
 import { inicializarContatoEVisitas } from './contato-visitas.js';
+import { inicializarCadastroImovel } from './cadastro-imovel.js';
+import { inicializarCadastroAnuncio } from './cadastro-anuncio.js';
+import { inicializarMeusImoveis } from './meus-imoveis.js';
+import { inicializarEditarImovel } from './editar-imovel.js';
+import { inicializarPainel } from './painel.js';
+import { inicializarEditarAnuncio } from './editar-anuncio.js';
+import { inicializarContatos } from './contato-anunciante.js';
+import { inicializarHome } from './index.js';
+import { inicializarDetalhes } from './detalhes.js';
 
-const elementoMapa = document.getElementById('map');
-const mapDetalhes = document.getElementById('map-detalhes');
-const mapMarcador = document.getElementById('map-marcador');
+function ocultarAcoesParaAnunciante(usuario) {
+  const ehAnunciante =
+    String(usuario?.tipo_perfil ?? '').trim().toUpperCase() === 'ANUNCIANTE';
+  if (!ehAnunciante) return;
 
-if (elementoMapa && typeof L !== 'undefined') {
-  const mapa = L.map(elementoMapa).setView([-4.9714, -39.0153], 14);
+  const btnFavoritar = document.getElementById('btn-favoritar');
+  btnFavoritar?.classList.add('d-none');
 
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors',
-  }).addTo(mapa);
+  const btnInteresse =
+    document.getElementById('btn-interesse') ||
+    document.querySelector(
+      '[data-bs-target="#painel-interesse"], [aria-controls="painel-interesse"]'
+    );
+  btnInteresse?.classList.add('d-none');
 
-  const imoveis = [
-    { lat: -4.9700, lng: -39.0100, titulo: 'Apartamento no Centro', preco: 'R$ 1.250/mês' },
-    { lat: -4.9750, lng: -39.0200, titulo: 'Casa no Aeroporto', preco: 'R$ 1.800/mês' },
-    { lat: -4.9680, lng: -39.0250, titulo: 'Kitnet Universitária', preco: 'R$ 600/mês' },
-  ];
-
-  imoveis.forEach((imovel) => {
-    const marker = L.marker([imovel.lat, imovel.lng]).addTo(mapa);
-    marker.bindPopup(`
-      <div style="font-family: sans-serif;">
-        <strong>${imovel.titulo}</strong><br>
-        <span style="color: #1b4d3e; font-weight: bold;">${imovel.preco}</span>
-      </div>
-    `);
-  });
-}
-
-if (mapDetalhes && typeof L !== 'undefined') {
-  const mapa = L.map(mapDetalhes).setView([-4.9714, -39.0153], 14);
-
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors',
-  }).addTo(mapa);
-
-  const imoveis = [
-    { lat: -4.9700, lng: -39.0100, titulo: 'Apartamento no Centro', preco: 'R$ 1.250/mês' },
-    { lat: -4.9750, lng: -39.0200, titulo: 'Casa no Aeroporto', preco: 'R$ 1.800/mês' },
-    { lat: -4.9680, lng: -39.0250, titulo: 'Kitnet Universitária', preco: 'R$ 600/mês' },
-  ];
-
-  imoveis.forEach((imovel) => {
-    const marker = L.marker([imovel.lat, imovel.lng]).addTo(mapa);
-    marker.bindPopup(`
-      <div style="font-family: sans-serif;">
-        <strong>${imovel.titulo}</strong><br>
-        <span style="color: #1b4d3e; font-weight: bold;">${imovel.preco}</span>
-      </div>
-    `);
-  });
-}
-
-if (mapMarcador) {
-  const mapa = L.map(mapMarcador).setView([-4.9714, -39.0153], 14);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(mapa);
-  let marcador;
-  mapa.on('click', (e) =>{
-    const {lat, lng} = e.latlng;
-    document.getElementById('latitude').value = lat.toFixed(6);
-    document.getElementById('longitude').value = lng.toFixed(6);
-    if(marcador){
-      marcador.setLatLng(e.latlng);
-    }else{
-      marcador = L.marker(e.latlng).addTo(mapa);
+  if (!btnInteresse && btnFavoritar?.parentElement) {
+    for (const btn of btnFavoritar.parentElement.querySelectorAll('button')) {
+      if (btn.id !== 'btn-favoritar' && /interesse/i.test(btn.textContent || '')) {
+        btn.classList.add('d-none');
+      }
     }
-  });
-}
+  }
 
+  const painelInteresse = document.getElementById('painel-interesse');
+  painelInteresse?.classList.add('d-none');
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
   const paginaAtual = obterPaginaAtual();
 
-  // Proteção do painel: apenas usuários autenticados com perfil ANUNCIANTE
   if (paginaAtual === 'painel.html') {
     const anunciante = await protegerPagina({ perfisPermitidos: ['ANUNCIANTE'] });
     if (!anunciante) return;
@@ -108,19 +69,101 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (btnLogoutPainel) {
       btnLogoutPainel.addEventListener('click', () => encerrarSessao('./index.html'));
     }
+
+    await inicializarPainel();
     return;
   }
 
-  // Se já estiver logado, redireciona ao acessar login ou cadastro
+  if (paginaAtual === 'cadastro-imovel.html') {
+    const anunciante = await protegerPagina({ perfisPermitidos: ['ANUNCIANTE'] });
+    if (!anunciante) return;
+
+    const btnLogoutPainel = document.getElementById('btn-logout-painel');
+    if (btnLogoutPainel) {
+      btnLogoutPainel.addEventListener('click', () => encerrarSessao('./index.html'));
+    }
+    inicializarCadastroImovel();
+    return;
+  }
+
+  if (paginaAtual === 'contatos.html') {
+    const anunciante = await protegerPagina({ perfisPermitidos: ['ANUNCIANTE'] });
+    if (!anunciante) return;
+
+    const btnLogoutPainel = document.getElementById('btn-logout-painel');
+    if (btnLogoutPainel) {
+      btnLogoutPainel.addEventListener('click', () => encerrarSessao('./index.html'));
+    }
+
+    await inicializarContatos();
+    return;
+  }
+
   if (paginaAtual === 'login.html' || paginaAtual === 'cadastro.html') {
     const jaLogado = await redirecionarSeAutenticado();
     if (jaLogado) return;
   }
 
-  // Atualiza cabeçalho de autenticação nas páginas públicas/perfil
+  if (paginaAtual === 'cadastro-anuncio.html') {
+    const anunciante = await protegerPagina({ perfisPermitidos: ['ANUNCIANTE'] });
+    if (!anunciante) return;
+
+    const btnLogoutPainel = document.getElementById('btn-logout-painel');
+    if (btnLogoutPainel) {
+      btnLogoutPainel.addEventListener('click', () => encerrarSessao('./index.html'));
+    }
+    inicializarCadastroAnuncio();
+    return;
+  }
+
+  if (paginaAtual === 'imoveis.html') {
+    const anunciante = await protegerPagina({ perfisPermitidos: ['ANUNCIANTE'] });
+    if (!anunciante) return;
+
+    const btnLogoutPainel = document.getElementById('btn-logout-painel');
+    if (btnLogoutPainel) {
+      btnLogoutPainel.addEventListener('click', () => encerrarSessao('./index.html'));
+    }
+    await inicializarMeusImoveis();
+    return;
+  }
+
+  if (paginaAtual === 'editar-imovel.html') {
+    const anunciante = await protegerPagina({ perfisPermitidos: ['ANUNCIANTE'] });
+    if (!anunciante) return;
+
+    const btnLogoutPainel = document.getElementById('btn-logout-painel');
+    if (btnLogoutPainel) {
+      btnLogoutPainel.addEventListener('click', () => encerrarSessao('./index.html'));
+    }
+
+    inicializarEditarImovel();
+    return;
+  }
+
+  if (paginaAtual === 'editar-anuncio.html') {
+    const anunciante = await protegerPagina({ perfisPermitidos: ['ANUNCIANTE'] });
+    if (!anunciante) return;
+
+    const btnLogoutPainel = document.getElementById('btn-logout-painel');
+    if (btnLogoutPainel) {
+      btnLogoutPainel.addEventListener('click', () => encerrarSessao('./index.html'));
+    }
+    await inicializarEditarAnuncio();
+    return;
+  }
+
   const usuarioAtual = await verificarAutenticacao();
+  const ehAnunciante =
+    String(usuarioAtual?.tipo_perfil ?? '').trim().toUpperCase() === 'ANUNCIANTE';
+
   atualizarCabecalhoAuth(usuarioAtual);
-  await inicializarFavoritos(usuarioAtual);
+  ocultarAcoesParaAnunciante(usuarioAtual);
+  await inicializarHome(usuarioAtual);
+  await inicializarDetalhes(usuarioAtual);
+  if (!ehAnunciante) {
+    await inicializarFavoritos(usuarioAtual);
+  }
   await inicializarContatoEVisitas(usuarioAtual);
 
   const formCadastro = document.getElementById('form-cad');
@@ -135,8 +178,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const telefone = document.getElementById('txtTelefone').value;
       const password = document.getElementById('txtSenha').value;
       const tipo_perfil = document.getElementById('rdAnunciante').checked
-          ? 'ANUNCIANTE'
-          : 'COMUM';
+        ? 'ANUNCIANTE'
+        : 'COMUM';
 
       try {
         await registrarUsuario(nome, sobrenome, username, email, telefone, password, tipo_perfil);
@@ -167,55 +210,3 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 });
-
-const selectEstado = document.getElementById('selEstado');
-const selectCidade = document.getElementById('selCidade');
-async function carregarEstados() {
-  try {
-    const response = await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome');
-    const estados = await response.json();
-    selectEstado.innerHTML = '<option value="">Selecione um estado</option>';
-    estados.forEach(estado => {
-      const option = document.createElement('option');
-      option.value = estado.sigla; 
-      option.textContent = `${estado.nome} (${estado.sigla})`;
-      selectEstado.appendChild(option);
-    });
-  } catch (error) {
-    console.error('Erro ao carregar estados:', error);
-    selectEstado.innerHTML = '<option value="">Erro ao carregar estados</option>';
-  }
-}
-
-selectEstado.addEventListener('change', async (event) => {
-  const uf = event.target.value;
-
-  if (!uf) {
-    selectCidade.innerHTML = '<option value="">Selecione um estado primeiro</option>';
-    selectCidade.disabled = true;
-    return;
-  }
-
-  selectCidade.innerHTML = '<option value="">Carregando cidades...</option>';
-  selectCidade.disabled = true;
-  try {
-    const response = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?orderBy=nome`);
-    const cidades = await response.json();
-
-    selectCidade.innerHTML = '<option value="">Selecione uma cidade</option>';
-
-    cidades.forEach(cidade => {
-      const option = document.createElement('option');
-      option.value = cidade.nome;
-      option.textContent = cidade.nome;
-      selectCidade.appendChild(option);
-    });
-
-    selectCidade.disabled = false;
-  } catch (error) {
-    console.error('Erro ao carregar cidades:', error);
-    selectCidade.innerHTML = '<option value="">Erro ao carregar cidades</option>';
-  }
-});
-
-carregarEstados();

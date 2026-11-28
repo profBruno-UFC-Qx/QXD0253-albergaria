@@ -505,7 +505,6 @@ export interface ApiAnuncioAnuncio extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     descricao: Schema.Attribute.Blocks;
     imovel: Schema.Attribute.Relation<'manyToOne', 'api::imovel.imovel'>;
-    inicio_publicacao: Schema.Attribute.DateTime;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -1212,8 +1211,10 @@ export interface PluginUsersPermissionsUser
     >;
     sobrenome: Schema.Attribute.String & Schema.Attribute.Required;
     telefone: Schema.Attribute.String & Schema.Attribute.Required;
-    tipo_perfil: Schema.Attribute.Enumeration<['COMUM', 'ANUNCIANTE']> &
-      Schema.Attribute.DefaultTo<'COMUM'>;
+    tipo_perfil: Schema.Attribute.Enumeration<
+      ['VISITANTE', 'COMUM', 'ANUNCIANTE']
+    > &
+      Schema.Attribute.DefaultTo<'VISITANTE'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

@@ -23,9 +23,6 @@
       "type": "decimal",
       "required": true
     },
-    "inicio_publicacao": {
-      "type": "datetime"
-    },
     "imovel": {
       "type": "relation",
       "relation": "manyToOne",
