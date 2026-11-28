@@ -78,6 +78,38 @@
   object-fit: cover;
 }
 
+.tabela-selecao-imoveis{
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.coluna-mensagem-contato{
+  width: 180px;
+  max-width: 180px;
+}
+
+.texto-mensagem-modal{
+  white-space: pre-line;
+}
+
+.linha-anuncio-clicavel{
+  cursor: pointer;
+  user-select: none;
+}
+
+.popup-mapa-wrap{
+  font-family: sans-serif;
+}
+
+.popup-mapa-preco{
+  color: #1b4d3e;
+  font-weight: bold;
+}
+
+.popup-mapa-bairro{
+  color: #555;
+}
+
 .card-aptos{
   margin: 10px;
 }

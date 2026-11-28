@@ -228,8 +228,7 @@ function criarLinhaPainel(imovel) {
 
   if (anuncio?.documentId) {
     tr.dataset.anuncioId = anuncio.documentId;
-    tr.style.cursor = "pointer";
-    tr.style.userSelect = "none";
+    tr.className = "linha-anuncio-clicavel";
     tr.title = "Clique duas vezes para editar o anúncio";
   }
   return tr;

@@ -3,7 +3,7 @@ const instanciasMapa = new WeakMap();
 
 function criarConteudoPopup(ponto) {
   const wrap = document.createElement("div");
-  wrap.style.fontFamily = "sans-serif";
+  wrap.className = "popup-mapa-wrap";
 
   const strong = document.createElement("strong");
   strong.textContent = ponto.titulo ?? "Imóvel";
@@ -12,8 +12,7 @@ function criarConteudoPopup(ponto) {
   if (ponto.preco) {
     wrap.appendChild(document.createElement("br"));
     const precoSpan = document.createElement("span");
-    precoSpan.style.color = "#1b4d3e";
-    precoSpan.style.fontWeight = "bold";
+    precoSpan.className = "popup-mapa-preco";
     precoSpan.textContent = ponto.preco;
     wrap.appendChild(precoSpan);
   }
@@ -21,12 +20,51 @@ function criarConteudoPopup(ponto) {
   if (ponto.bairro) {
     wrap.appendChild(document.createElement("br"));
     const bairroSmall = document.createElement("small");
-    bairroSmall.style.color = "#555";
+    bairroSmall.className = "popup-mapa-bairro";
     bairroSmall.textContent = ponto.bairro;
     wrap.appendChild(bairroSmall);
   }
 
   return wrap;
+}
+
+function atualizarMarcadorUsuario(lat, lng, estado) {
+  estado.camadaUsuario.clearLayers();
+  const marcador = L.circleMarker([lat, lng], {
+    radius: 8,
+    color: "#0d6efd",
+    weight: 2,
+    fillColor: "#3d8bfd",
+    fillOpacity: 0.85,
+  });
+  marcador.bindPopup("Sua localização atual");
+  estado.camadaUsuario.addLayer(marcador);
+}
+
+function iniciarLocalizacaoTempoReal(estado, zoomPadrao, temOutrosPontos) {
+  if (estado.watchId != null || !("geolocation" in navigator)) return;
+
+  estado.watchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      const { latitude: lat, longitude: lng } = pos.coords;
+      atualizarMarcadorUsuario(lat, lng, estado);
+
+      if (!estado.centralizouUsuario && !temOutrosPontos) {
+        estado.centralizouUsuario = true;
+        estado.mapa.setView([lat, lng], zoomPadrao);
+      }
+    },
+    () => {
+      if (!estado.centralizouUsuario && !temOutrosPontos) {
+        estado.mapa.setView(CENTRO_QUIXADA, zoomPadrao);
+      }
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 5000,
+    }
+  );
 }
 
 export function renderizarMapa(containerId, pontos = [], opcoes = {}) {
@@ -50,7 +88,15 @@ export function renderizarMapa(containerId, pontos = [], opcoes = {}) {
     }).addTo(mapa);
 
     const camadaMarcadores = L.layerGroup().addTo(mapa);
-    estado = { mapa, camadaMarcadores, marcadoresPorChave: new Map() };
+    const camadaUsuario = L.layerGroup().addTo(mapa);
+    estado = {
+      mapa,
+      camadaMarcadores,
+      camadaUsuario,
+      marcadoresPorChave: new Map(),
+      centralizouUsuario: false,
+      watchId: null,
+    };
     instanciasMapa.set(container, estado);
   }
 
@@ -73,6 +119,9 @@ export function renderizarMapa(containerId, pontos = [], opcoes = {}) {
     }
   }
 
+  const usarLocalizacaoAtual =
+    opcoes.localizacaoAtual ?? (bounds.length === 0 && !opcoes.centro);
+
   if (bounds.length > 0 && opcoes.ajustarZoom !== false) {
     if (bounds.length === 1) {
       estado.mapa.setView(bounds[0], opcoes.zoom ?? 15);
@@ -81,6 +130,10 @@ export function renderizarMapa(containerId, pontos = [], opcoes = {}) {
     }
   } else if (opcoes.centro) {
     estado.mapa.setView(opcoes.centro, opcoes.zoom ?? 14);
+  }
+
+  if (usarLocalizacaoAtual) {
+    iniciarLocalizacaoTempoReal(estado, opcoes.zoom ?? 15, bounds.length > 0);
   }
 
   requestAnimationFrame(() => estado.mapa.invalidateSize());

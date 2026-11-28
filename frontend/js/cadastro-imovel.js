@@ -1,4 +1,6 @@
 import { API, obterToken } from "./auth.js";
+import { renderizarMapa } from "./mapa.js";
+
 const API_URL = `${API}/imovels`;
 const MAX_ARQUIVOS = 10;
 const MAX_TAMANHO_MB = 20;
@@ -127,21 +129,42 @@ export function inicializarCadastroImovel() {
 
     selEstado?.addEventListener("change", () => carregarCidades(selEstado.value));
 
+    function atualizarCoordenadas(latlng) {
+        if (marcador) {
+            marcador.setLatLng(latlng);
+        } else if (mapa) {
+            marcador = L.marker(latlng).addTo(mapa);
+        }
+        if (inpLat) inpLat.value = latlng.lat.toFixed(7);
+        if (inpLng) inpLng.value = latlng.lng.toFixed(7);
+    }
+
     function initMapa() {
         const containerMapa = document.getElementById("map-marcador");
         if (!containerMapa || typeof L === "undefined") return;
 
-        mapa = L.map(containerMapa).setView([-4.9714, -39.0153], 12);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; OpenStreetMap",
-        }).addTo(mapa);
+        const latInicial = Number(inpLat?.value);
+        const lngInicial = Number(inpLng?.value);
+        const temCoordenadaInicial =
+            !Number.isNaN(latInicial) &&
+            !Number.isNaN(lngInicial) &&
+            inpLat?.value !== "" &&
+            inpLng?.value !== "";
+
+        mapa = renderizarMapa(containerMapa, [], {
+            centro: temCoordenadaInicial ? [latInicial, lngInicial] : undefined,
+            zoom: temCoordenadaInicial ? 16 : 12,
+            localizacaoAtual: !temCoordenadaInicial,
+        });
+
+        if (!mapa) return;
+
+        if (temCoordenadaInicial) {
+            marcador = L.marker([latInicial, lngInicial]).addTo(mapa);
+        }
 
         mapa.on("click", (e) => {
-            const { lat, lng } = e.latlng;
-            if (marcador) marcador.setLatLng(e.latlng);
-            else marcador = L.marker(e.latlng).addTo(mapa);
-            if (inpLat) inpLat.value = lat.toFixed(7);
-            if (inpLng) inpLng.value = lng.toFixed(7);
+            atualizarCoordenadas(e.latlng);
         });
     }
 
