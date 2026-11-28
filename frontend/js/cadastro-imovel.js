@@ -271,19 +271,6 @@ export function inicializarCadastroImovel() {
         return true;
     }
 
-    function limparFormulario() {
-        form.reset();
-        arquivos = [];
-        renderPreview();
-        if (selCidade) preencherSelect(selCidade, [], "Selecione a cidade");
-        if (inpLat) inpLat.value = "";
-        if (inpLng) inpLng.value = "";
-        if (marcador && mapa) {
-            mapa.removeLayer(marcador);
-            marcador = null;
-        }
-    }
-
     async function lerErro(resp) {
         const corpo = await resp.json().catch(() => null);
         return corpo?.error?.message || `Erro ${resp.status}`;
@@ -313,7 +300,7 @@ export function inicializarCadastroImovel() {
                 headers: authHeader,
                 body: up,
             });
-            
+
             if (!rUp.ok) throw new Error(`Upload das mídias: ${await lerErro(rUp)}`);
 
             const midias = await rUp.json();
@@ -342,7 +329,8 @@ export function inicializarCadastroImovel() {
             if (!resp.ok) throw new Error(await lerErro(resp));
 
             alert("Imóvel cadastrado com sucesso!");
-            limparFormulario();
+            limparUrlsPreview();
+            window.location.href = "./imoveis.html";
         } catch (err) {
             console.error(err);
             alert(`Não foi possível cadastrar o imóvel: ${err.message}`);

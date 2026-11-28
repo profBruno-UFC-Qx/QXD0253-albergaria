@@ -33,6 +33,20 @@ async function buscarJson(url, token) {
     return resp.json();
 }
 
+function textoParaBlocks(texto) {
+    const linhas = String(texto ?? "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+    if (linhas.length === 0) return [];
+
+    return linhas.map((linha) => ({
+        type: "paragraph",
+        children: [{ type: "text", text: linha }],
+    }));
+}
+
 function urlFoto(imovel) {
     const foto = (imovel.midia ?? []).find((m) => m.mime?.startsWith("image"));
     if (!foto) return null;
@@ -135,7 +149,7 @@ export function inicializarCadastroAnuncio() {
             params.set("filters[anunciante][documentId][$eq]", anuncianteId);
             params.set("populate[0]", "midia");
             params.set("sort", "createdAt:desc");
-            params.set("status", "draft");
+            params.set("status", "published");
             params.set("pagination[pageSize]", "100");
 
             const resposta = await buscarJson(`${API_IMOVEIS}?${params}`, token);
@@ -143,7 +157,7 @@ export function inicializarCadastroAnuncio() {
             imoveisCarregados = lista;
 
             if (lista.length === 0) {
-                mensagemTabela(tbody, "Nenhum imóvel cadastrado.");
+                mensagemTabela(tbody, "Nenhum imóvel publicado encontrado.");
                 return;
             }
 
@@ -196,9 +210,11 @@ export function inicializarCadastroAnuncio() {
 
         const payload = {
             titulo: txtTitulo.value.trim(),
-            descricao: txaDescricao.value.trim(),
+            descricao: textoParaBlocks(txaDescricao.value),
             preco: Number(nbrPreco.value),
-            imovel: imovelDocId,
+            imovel: {
+                connect: [{ documentId: imovelDocId }],
+            },
         };
 
         if (btnSubmit) btnSubmit.disabled = true;
@@ -229,7 +245,7 @@ export function inicializarCadastroAnuncio() {
 
             if (imovelSelecionado?.status_imovel === "DISPONIVEL") {
                 const respStatus = await fetch(
-                    `${API_IMOVEIS}/${encodeURIComponent(imovelDocId)}`,
+                    `${API_IMOVEIS}/${encodeURIComponent(imovelDocId)}?status=published`,
                     {
                         method: "PUT",
                         headers,
@@ -249,7 +265,7 @@ export function inicializarCadastroAnuncio() {
             window.location.href = "./painel.html";
         } catch (err) {
             console.error(err);
-            alert("Não foi possível cadastrar o anúncio. Tente novamente.");
+            alert(`Não foi possível cadastrar o anúncio: ${err.message}`);
         } finally {
             if (btnSubmit) {
                 btnSubmit.disabled = false;

@@ -34,11 +34,47 @@
   width: 100%;
   height: 360px;
   object-fit: cover;
+  cursor: pointer;
 }
 
 .img-exibicao{
   width: 100%;
   height: 112px;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.btn-galeria-mais{
+  width: 100%;
+  height: 112px;
+  overflow: hidden;
+  position: relative;
+}
+
+.img-galeria-mais{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.45);
+}
+
+.rotulo-galeria-mais{
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+.moldura-modal-foto{
+  min-height: 320px;
+}
+
+.img-modal-ativa{
+  max-height: 440px;
+  object-fit: contain;
+}
+
+.img-modal-thumb{
+  width: 100%;
+  height: 76px;
   object-fit: cover;
 }
 
@@ -116,4 +152,37 @@
 
 #txaDescricao{
   resize: none;
+}
+
+.mensagem-tabela {
+  display: block;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.linha-imovel-mapa:hover {
+  background-color: #f3faf3;
+}
+
+.linha-imovel-selecionada {
+  background-color: #e2fee2 !important;
+}
+
+.thumb-resultado {
+  width: 72px;
+  height: 54px;
+}
+
+.linha-imovel-mapa {
+  cursor: pointer;
+}
+
+.linha-imovel-mapa:hover {
+  background-color: #f3faf3;
+}
+
+.linha-imovel-selecionada {
+  background-color: #e2fee2 !important;
 }

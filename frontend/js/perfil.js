@@ -43,11 +43,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         btnLogout.addEventListener('click', () => encerrarSessao('./index.html'));
     }
 
+    const secaoFavoritos = document.getElementById('secao-favoritos');
+    const secaoInteracoes = document.getElementById('secao-interacoes');
     const listaFavoritos = document.getElementById('perfil-favoritos');
     const listaInteracoes = document.getElementById('perfil-interacoes');
+
+    if (isAnunciante) {
+        secaoFavoritos?.classList.add('d-none');
+        secaoInteracoes?.classList.add('d-none');
+        return;
+    }
+
+    secaoFavoritos?.classList.remove('d-none');
+    secaoInteracoes?.classList.remove('d-none');
 
     await Promise.all([
         renderizarFavoritosNoPerfil(listaFavoritos),
         renderizarInteracoesNoPerfil(listaInteracoes),
     ]);
-});
+    });

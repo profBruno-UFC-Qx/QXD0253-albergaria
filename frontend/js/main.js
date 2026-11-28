@@ -17,61 +17,36 @@ import { inicializarMeusImoveis } from './meus-imoveis.js';
 import { inicializarEditarImovel } from './editar-imovel.js';
 import { inicializarPainel } from './painel.js';
 import { inicializarEditarAnuncio } from './editar-anuncio.js';
+import { inicializarContatos } from './contato-anunciante.js';
+import { inicializarHome } from './index.js';
+import { inicializarDetalhes } from './detalhes.js';
 
-const elementoMapa = document.getElementById('map');
-const mapDetalhes = document.getElementById('map-detalhes');
+function ocultarAcoesParaAnunciante(usuario) {
+  const ehAnunciante =
+    String(usuario?.tipo_perfil ?? '').trim().toUpperCase() === 'ANUNCIANTE';
+  if (!ehAnunciante) return;
 
-if (elementoMapa && typeof L !== 'undefined') {
-  const mapa = L.map(elementoMapa).setView([-4.9714, -39.0153], 14);
+  const btnFavoritar = document.getElementById('btn-favoritar');
+  btnFavoritar?.classList.add('d-none');
 
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors',
-  }).addTo(mapa);
+  const btnInteresse =
+    document.getElementById('btn-interesse') ||
+    document.querySelector(
+      '[data-bs-target="#painel-interesse"], [aria-controls="painel-interesse"]'
+    );
+  btnInteresse?.classList.add('d-none');
 
-  const imoveis = [
-    { lat: -4.9700, lng: -39.0100, titulo: 'Apartamento no Centro', preco: 'R$ 1.250/mês' },
-    { lat: -4.9750, lng: -39.0200, titulo: 'Casa no Aeroporto', preco: 'R$ 1.800/mês' },
-    { lat: -4.9680, lng: -39.0250, titulo: 'Kitnet Universitária', preco: 'R$ 600/mês' },
-  ];
+  if (!btnInteresse && btnFavoritar?.parentElement) {
+    for (const btn of btnFavoritar.parentElement.querySelectorAll('button')) {
+      if (btn.id !== 'btn-favoritar' && /interesse/i.test(btn.textContent || '')) {
+        btn.classList.add('d-none');
+      }
+    }
+  }
 
-  imoveis.forEach((imovel) => {
-    const marker = L.marker([imovel.lat, imovel.lng]).addTo(mapa);
-    marker.bindPopup(`
-      <div style="font-family: sans-serif;">
-        <strong>${imovel.titulo}</strong><br>
-        <span style="color: #1b4d3e; font-weight: bold;">${imovel.preco}</span>
-      </div>
-    `);
-  });
+  const painelInteresse = document.getElementById('painel-interesse');
+  painelInteresse?.classList.add('d-none');
 }
-
-if (mapDetalhes && typeof L !== 'undefined') {
-  const mapa = L.map(mapDetalhes).setView([-4.9714, -39.0153], 14);
-
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors',
-  }).addTo(mapa);
-
-  const imoveis = [
-    { lat: -4.9700, lng: -39.0100, titulo: 'Apartamento no Centro', preco: 'R$ 1.250/mês' },
-    { lat: -4.9750, lng: -39.0200, titulo: 'Casa no Aeroporto', preco: 'R$ 1.800/mês' },
-    { lat: -4.9680, lng: -39.0250, titulo: 'Kitnet Universitária', preco: 'R$ 600/mês' },
-  ];
-
-  imoveis.forEach((imovel) => {
-    const marker = L.marker([imovel.lat, imovel.lng]).addTo(mapa);
-    marker.bindPopup(`
-      <div style="font-family: sans-serif;">
-        <strong>${imovel.titulo}</strong><br>
-        <span style="color: #1b4d3e; font-weight: bold;">${imovel.preco}</span>
-      </div>
-    `);
-  });
-
-}
-
 
 document.addEventListener('DOMContentLoaded', async () => {
   const paginaAtual = obterPaginaAtual();
@@ -111,6 +86,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
+  if (paginaAtual === 'contatos.html') {
+    const anunciante = await protegerPagina({ perfisPermitidos: ['ANUNCIANTE'] });
+    if (!anunciante) return;
+
+    const btnLogoutPainel = document.getElementById('btn-logout-painel');
+    if (btnLogoutPainel) {
+      btnLogoutPainel.addEventListener('click', () => encerrarSessao('./index.html'));
+    }
+
+    await inicializarContatos();
+    return;
+  }
+
   if (paginaAtual === 'login.html' || paginaAtual === 'cadastro.html') {
     const jaLogado = await redirecionarSeAutenticado();
     if (jaLogado) return;
@@ -127,11 +115,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     inicializarCadastroAnuncio();
     return;
   }
-
-  const usuarioAtual = await verificarAutenticacao();
-  atualizarCabecalhoAuth(usuarioAtual);
-  await inicializarFavoritos(usuarioAtual);
-  await inicializarContatoEVisitas(usuarioAtual);
 
   if (paginaAtual === 'imoveis.html') {
     const anunciante = await protegerPagina({ perfisPermitidos: ['ANUNCIANTE'] });
@@ -169,6 +152,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     await inicializarEditarAnuncio();
     return;
   }
+
+  const usuarioAtual = await verificarAutenticacao();
+  const ehAnunciante =
+    String(usuarioAtual?.tipo_perfil ?? '').trim().toUpperCase() === 'ANUNCIANTE';
+
+  atualizarCabecalhoAuth(usuarioAtual);
+  ocultarAcoesParaAnunciante(usuarioAtual);
+  await inicializarHome(usuarioAtual);
+  await inicializarDetalhes(usuarioAtual);
+  if (!ehAnunciante) {
+    await inicializarFavoritos(usuarioAtual);
+  }
+  await inicializarContatoEVisitas(usuarioAtual);
 
   const formCadastro = document.getElementById('form-cad');
   if (formCadastro) {

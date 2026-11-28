@@ -505,7 +505,6 @@ export interface ApiAnuncioAnuncio extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     descricao: Schema.Attribute.Blocks;
     imovel: Schema.Attribute.Relation<'manyToOne', 'api::imovel.imovel'>;
-    inicio_publicacao: Schema.Attribute.DateTime;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',

@@ -1,13 +1,22 @@
 import { API, obterToken } from "./auth.js";
+import {
+    STATUS_POR_ACAO,
+    atualizarStatusImovel,
+    excluirImovel,
+    irParaDetalhes,
+} from "./acoes-imovel.js";
 
 const ORIGEM = API.replace(/\/api\/?$/, "");
 const STATUS = {
-  ATIVO: { texto: "Ativo", classe: "text-bg-success" },
-  PAUSADO: { texto: "Pausado", classe: "text-bg-warning" },
-  INDISPONIVEL: { texto: "Indisponível", classe: "text-bg-danger" },
-  ALUGADO: { texto: "Alugado", classe: "text-bg-primary" },
-  DISPONIVEL: { texto: "Disponível", classe: "text-bg-secondary" },
+    ATIVO: { texto: "Ativo", classe: "text-bg-success" },
+    PAUSADO: { texto: "Pausado", classe: "text-bg-warning" },
+    INDISPONIVEL: { texto: "Indisponível", classe: "text-bg-danger" },
+    ALUGADO: { texto: "Alugado", classe: "text-bg-primary" },
+    DISPONIVEL: { texto: "Disponível", classe: "text-bg-secondary" },
 };
+
+const STATUS_ACAO = { ...STATUS_POR_ACAO, disponivel: "DISPONIVEL" };
+const STATUS_COM_ANUNCIO = new Set(["ATIVO", "PAUSADO"]);
 
 function preencherFiltroStatus() {
     const select = document.getElementById("filtroStatus");
@@ -113,6 +122,8 @@ function criarLinha(imovel) {
         .filter(Boolean)
         .join(", ");
     const id = imovel.documentId ?? "";
+    const temAnuncio = Array.isArray(imovel.anuncios) && imovel.anuncios.length > 0;
+    const mostrarVerAnuncio = temAnuncio && STATUS_COM_ANUNCIO.has(imovel.status_imovel);
 
     const midiaEl = foto
         ? criarElemento("img", {
@@ -149,7 +160,6 @@ function criarLinha(imovel) {
             : criarElemento("span", { className: "text-muted small", text: "Sem anúncio" });
     const tdPreco = criarElemento("td", {}, [conteudoPreco]);
 
-
     const badge = criarElemento("span", {
         className: `badge rounded-pill ${status.classe}`,
         text: status.texto,
@@ -166,14 +176,29 @@ function criarLinha(imovel) {
         },
     });
 
-    const menu = criarElemento("ul", { className: "dropdown-menu dropdown-menu-end" }, [
+    const itemIndisponivel =
+        imovel.status_imovel === "INDISPONIVEL"
+            ? criarItemAcao("disponivel", id, "fa-solid fa-rotate-left", "Marcar como disponível")
+            : criarItemAcao("indisponivel", id, "fa-regular fa-circle-xmark", "Marcar como indisponível");
+
+    const itemAlugado = temAnuncio
+        ? imovel.status_imovel === "ALUGADO"
+            ? criarItemAcao("disponivel", id, "fa-solid fa-rotate-left", "Marcar como disponível")
+            : criarItemAcao("alugado", id, "fa fa-circle-check", "Marcar como alugado")
+        : null;
+
+    const itensMenu = [
         criarItemAcao("editar", id, "fa-regular fa-pen-to-square", "Editar"),
-        criarItemAcao("ver", id, "fa-regular fa-eye", "Ver anúncio"),
-        criarItemAcao("indisponivel", id, "fa-regular fa-circle-xmark", "Marcar como indisponível"),
-        criarItemAcao("alugado", id, "fa fa-circle-check", "Marcar como alugado"),
+        ...(mostrarVerAnuncio
+            ? [criarItemAcao("ver", id, "fa-regular fa-eye", "Ver anúncio")]
+            : []),
+        itemIndisponivel,
+        ...(itemAlugado ? [itemAlugado] : []),
         criarElemento("li", {}, [criarElemento("hr", { className: "dropdown-divider" })]),
         criarItemAcao("excluir", id, "fa fa-trash", "Excluir imóvel", "text-danger"),
-    ]);
+    ];
+
+    const menu = criarElemento("ul", { className: "dropdown-menu dropdown-menu-end" }, itensMenu);
 
     const tdAcoes = criarElemento("td", {}, [
         criarElemento("div", { className: "dropdown" }, [btnToggle, menu]),
@@ -224,9 +249,135 @@ function aplicarFiltros(tbody) {
     renderizar(tbody, lista);
 }
 
+async function buscarAnunciosDoImovel(imovelId, token) {
+    const params = new URLSearchParams();
+    params.set("filters[imovel][documentId][$eq]", imovelId);
+    params.set("status", "draft");
+    params.set("pagination[pageSize]", "100");
+    const resposta = await buscarJson(`${API}/anuncios?${params}`, token);
+    return resposta.data ?? [];
+}
+
+async function apagarAnuncio(documentId, token) {
+    const resp = await fetch(`${API}/anuncios/${encodeURIComponent(documentId)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!resp.ok) {
+        const corpo = await resp.json().catch(() => null);
+        throw new Error(corpo?.error?.message || `Erro ${resp.status}`);
+    }
+}
+
+async function mudarStatus(tbody, btn, acao, id) {
+    const novoStatus = STATUS_ACAO[acao];
+    const token = obterToken();
+    if (!novoStatus || !token) return;
+
+    const item = imoveis.find((i) => i.documentId === id);
+    let anuncios = [];
+
+    if (novoStatus === "ALUGADO") {
+        try {
+            anuncios = await buscarAnunciosDoImovel(id, token);
+        } catch (err) {
+            console.error(err);
+            alert(`Não foi possível verificar os anúncios do imóvel: ${err.message}`);
+            return;
+        }
+
+        if (anuncios.length > 0) {
+            const mensagem =
+                anuncios.length === 1
+                    ? "Ao marcar como alugado, o anúncio deste imóvel será apagado. Deseja continuar?"
+                    : `Ao marcar como alugado, os ${anuncios.length} anúncios deste imóvel serão apagados. Deseja continuar?`;
+            if (!confirm(mensagem)) return;
+        }
+    }
+
+    btn.disabled = true;
+    try {
+        await atualizarStatusImovel(id, novoStatus);
+        if (item) item.status_imovel = novoStatus;
+
+        if (anuncios.length > 0) {
+            const resultados = await Promise.allSettled(
+                anuncios.map((a) => apagarAnuncio(a.documentId, token))
+            );
+            const falhas = resultados.filter((r) => r.status === "rejected");
+
+            if (item) item.anuncios = [];
+            if (falhas.length > 0) {
+                console.error(falhas);
+                alert(
+                    `O imóvel foi marcado como alugado, mas ${falhas.length} anúncio(s) não puderam ser apagados: ${falhas[0].reason?.message ?? "erro desconhecido"}`
+                );
+            }
+        }
+
+        preencherFiltroStatus();
+        aplicarFiltros(tbody);
+    } catch (err) {
+        console.error(err);
+        alert(`Não foi possível atualizar o status: ${err.message}`);
+        btn.disabled = false;
+    }
+}
+
+async function confirmarExclusao(tbody, btn, id) {
+    const item = imoveis.find((i) => i.documentId === id);
+    const nomeImovel = item?.nome ? ` "${item.nome}"` : "";
+    if (!confirm(`Tem certeza que deseja excluir o imóvel${nomeImovel}?`)) return;
+
+    btn.disabled = true;
+    try {
+        await excluirImovel(id);
+        imoveis = imoveis.filter((i) => i.documentId !== id);
+        preencherFiltroStatus();
+        aplicarFiltros(tbody);
+    } catch (err) {
+        console.error(err);
+        alert(`Não foi possível excluir o imóvel: ${err.message}`);
+        btn.disabled = false;
+    }
+}
+
 export async function inicializarMeusImoveis() {
     const tbody = document.getElementById("tbody-imoveis");
     if (!tbody) return;
+
+    if (!tbody.dataset.eventosRegistrados) {
+        tbody.dataset.eventosRegistrados = "true";
+
+        document.getElementById("btnLimpar")?.addEventListener("click", () => {
+            document.getElementById("formFiltros")?.reset();
+            aplicarFiltros(tbody);
+        });
+
+        document.getElementById("formFiltros")?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            aplicarFiltros(tbody);
+        });
+        document.getElementById("filtroBusca")?.addEventListener("input", () => aplicarFiltros(tbody));
+        document.getElementById("filtroStatus")?.addEventListener("change", () => aplicarFiltros(tbody));
+        document.getElementById("ordenacao")?.addEventListener("change", () => aplicarFiltros(tbody));
+
+        tbody.addEventListener("click", async (e) => {
+            const btn = e.target.closest("button[data-acao]");
+            if (!btn || !btn.dataset.id) return;
+            const { acao, id } = btn.dataset;
+
+            if (acao === "editar") {
+                window.location.href = `./editar-imovel.html?id=${encodeURIComponent(id)}`;
+            } else if (acao === "ver") {
+                irParaDetalhes(id);
+            } else if (acao === "excluir") {
+                await confirmarExclusao(tbody, btn, id);
+            } else if (STATUS_ACAO[acao]) {
+                await mudarStatus(tbody, btn, acao, id);
+            }
+        });
+    }
 
     const token = obterToken();
     if (!token) return;
@@ -256,27 +407,5 @@ export async function inicializarMeusImoveis() {
     } catch (err) {
         console.error(err);
         mensagemTabela(tbody, `Não foi possível carregar os imóveis: ${err.message}`);
-        return;
     }
-
-    document.getElementById("btnLimpar")?.addEventListener("click", () => {
-        document.getElementById("formFiltros")?.reset();
-        aplicarFiltros(tbody);
-    });
-
-    document.getElementById("formFiltros")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        aplicarFiltros(tbody);
-    });
-    document.getElementById("filtroBusca")?.addEventListener("input", () => aplicarFiltros(tbody));
-    document.getElementById("filtroStatus")?.addEventListener("change", () => aplicarFiltros(tbody));
-    document.getElementById("ordenacao")?.addEventListener("change", () => aplicarFiltros(tbody));
-
-    tbody.addEventListener("click", (e) => {
-        const btnEditar = e.target.closest('button[data-acao="editar"]');
-        if (!btnEditar) return;
-        const id = btnEditar.dataset.id;
-        if (!id) return;
-        window.location.href = `./editar-imovel.html?id=${encodeURIComponent(id)}`;
-    });
 }
