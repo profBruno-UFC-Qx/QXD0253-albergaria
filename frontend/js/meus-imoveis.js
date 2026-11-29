@@ -17,6 +17,7 @@ const STATUS = {
 
 const STATUS_ACAO = { ...STATUS_POR_ACAO, disponivel: "DISPONIVEL" };
 const STATUS_COM_ANUNCIO = new Set(["ATIVO", "PAUSADO"]);
+const STATUS_APAGA_ANUNCIO = new Set(["ALUGADO", "INDISPONIVEL"]);
 
 function preencherFiltroStatus() {
     const select = document.getElementById("filtroStatus");
@@ -277,7 +278,7 @@ async function mudarStatus(tbody, btn, acao, id) {
     const item = imoveis.find((i) => i.documentId === id);
     let anuncios = [];
 
-    if (novoStatus === "ALUGADO") {
+    if (STATUS_APAGA_ANUNCIO.has(novoStatus)) {
         try {
             anuncios = await buscarAnunciosDoImovel(id, token);
         } catch (err) {
@@ -287,10 +288,12 @@ async function mudarStatus(tbody, btn, acao, id) {
         }
 
         if (anuncios.length > 0) {
+            const acaoTexto =
+                novoStatus === "ALUGADO" ? "marcar como alugado" : "marcar como indisponível";
             const mensagem =
                 anuncios.length === 1
-                    ? "Ao marcar como alugado, o anúncio deste imóvel será apagado. Deseja continuar?"
-                    : `Ao marcar como alugado, os ${anuncios.length} anúncios deste imóvel serão apagados. Deseja continuar?`;
+                    ? `Ao ${acaoTexto}, o anúncio deste imóvel será apagado. Deseja continuar?`
+                    : `Ao ${acaoTexto}, os ${anuncios.length} anúncios deste imóvel serão apagados. Deseja continuar?`;
             if (!confirm(mensagem)) return;
         }
     }
@@ -309,8 +312,9 @@ async function mudarStatus(tbody, btn, acao, id) {
             if (item) item.anuncios = [];
             if (falhas.length > 0) {
                 console.error(falhas);
+                const statusTexto = novoStatus === "ALUGADO" ? "alugado" : "indisponível";
                 alert(
-                    `O imóvel foi marcado como alugado, mas ${falhas.length} anúncio(s) não puderam ser apagados: ${falhas[0].reason?.message ?? "erro desconhecido"}`
+                    `O imóvel foi marcado como ${statusTexto}, mas ${falhas.length} anúncio(s) não puderam ser apagados: ${falhas[0].reason?.message ?? "erro desconhecido"}`
                 );
             }
         }
