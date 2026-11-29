@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home | Albergaria</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+
+<body class="bg-site">
+<header class="border-bottom bg-white">
+  <nav class="navbar">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="./buscar.html">
+        <img src="images/logo.png" height="40px">
+      </a>
+      <div class="d-flex justify-content-center" id="anunciar">
+        <a href="./painel.html" class="btn">Anunciar Imóvel</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="container-fluid">
+  <div class="row">
+    <aside class="col-12 col-md-3 p-3 border-end">
+      <h5 class="fw-bold">Filtros</h5>
+      <form id="form-filtros-home">
+        <div class="row mb-2">
+          <div class="col-6">
+            <label for="estado" class="form-label">Estado</label>
+            <select id="estado" class="form-select">
+              <option value="">Todos os estados</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label for="cidade" class="form-label">Cidade</label>
+            <select id="cidade" class="form-select">
+              <option value="">Todas as cidades</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label for="bairro" class="form-label">Bairro</label>
+          <input type="text" id="bairro" class="form-control" placeholder="Ex.: Centro">
+        </div>
+        <div class="mb-2">
+          <label for="tipo" class="form-label">Tipo</label>
+          <select id="tipo" class="form-select">
+            <option value="">Todos os tipos</option>
+          </select>
+        </div>
+        <div class="row mb-2">
+          <div class="col-6">
+            <label for="precoMin" class="form-label">Preço mínimo</label>
+            <input type="number" id="precoMin" class="form-control" placeholder="R$ 0">
+          </div>
+          <div class="col-6">
+            <label for="precoMax" class="form-label">Preço máximo</label>
+            <input type="number" id="precoMax" class="form-control" placeholder="R$ 1.000">
+          </div>
+        </div>
+        <div class="mb-2">
+          <label for="quartos" class="form-label">Quartos</label>
+          <select id="quartos" class="form-select">
+            <option value="">Qualquer</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3+</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-success w-100" id="btn-limpar-filtros">Limpar filtros</button>
+      </form>
+    </aside>
+    <main class="col-12 col-md-9 p-3">
+      <section class="mb-4">
+        <div class="mb-3">
+          <div id="map" class="rounded"></div>
+        </div>
+      </section>
+      <section id="resultados-imoveis">
+        <h2 id="titulo-resultados" class="h6 fw-bold mb-3">Resultados</h2>
+        <div id="feedback-favorito" class="mb-3" aria-live="polite"></div>
+        <div class="table-responsive bg-white rounded shadow-sm">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Foto</th>
+                <th>Imóvel</th>
+                <th>Valor</th>
+                <th class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-resultados">
+              <tr>
+                <td colspan="4" class="text-center text-muted py-4">Carregando imóveis...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script type="module" src="./js/main.js"></script>
+</body>
+
+</html>
