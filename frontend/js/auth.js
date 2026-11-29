@@ -87,12 +87,12 @@ export function obterUsuarioLocal() {
 
 export function encerrarSessao(destino = './login.html') {
     fazerLogout();
-    window.location.replace(destino);
+    window.location.replace("fachada.html");
 }
 
 export function obterPaginaAtual() {
     const pathname = window.location.pathname.replace(/\/+$/, '');
-    const ultimaParte = pathname.split('/').pop() || 'index.html';
+    const ultimaParte = pathname.split('/').pop() || 'fachada.html';
     return ultimaParte.includes('.') ? ultimaParte : `${ultimaParte}.html`;
 }
 
