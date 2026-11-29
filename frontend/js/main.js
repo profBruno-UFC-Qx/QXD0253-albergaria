@@ -20,6 +20,7 @@ import { inicializarEditarAnuncio } from './editar-anuncio.js';
 import { inicializarContatos } from './contato-anunciante.js';
 import { inicializarHome } from './index.js';
 import { inicializarDetalhes } from './detalhes.js';
+import { inicializarPerfil } from './perfil.js';
 
 function ocultarAcoesParaAnunciante(usuario) {
   const ehAnunciante =
@@ -50,6 +51,11 @@ function ocultarAcoesParaAnunciante(usuario) {
 
 document.addEventListener('DOMContentLoaded', async () => {
   const paginaAtual = obterPaginaAtual();
+
+  if (paginaAtual === 'perfil.html') {
+    await inicializarPerfil();
+    return;
+  }
 
   if (paginaAtual === 'painel.html') {
     const anunciante = await protegerPagina({ perfisPermitidos: ['ANUNCIANTE'] });
