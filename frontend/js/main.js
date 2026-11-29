@@ -183,11 +183,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       try {
         await registrarUsuario(nome, sobrenome, username, email, telefone, password, tipo_perfil);
-        alert('Cadastro realizado com sucesso! Faça login para continuar.');
         formCadastro.reset();
         window.location.href = './login.html';
       } catch (error) {
-        alert(`Falha no cadastro: ${error.message}`);
+        const warningMessage = document.getElementById("warning-message");
+        warningMessage.textContent = `Falha no cadastro: ${error.message}`;
       }
     });
   }
@@ -202,10 +202,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       try {
         const data = await fazerLogin(email, password);
-        alert('Login realizado com sucesso!');
         window.location.href = obterDestinoPosLogin(data.user);
       } catch (error) {
-        alert(`Falha no login: ${error.message}`);
+        const warningMessage = document.getElementById("warning-message");
+        warningMessage.textContent = `Falha ao Entrar: ${error.message}`;
       }
     });
   }
