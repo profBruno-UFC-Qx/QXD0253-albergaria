@@ -361,50 +361,13 @@ function parseNumeroFiltro(valorRaw) {
   return Number.isFinite(num) ? num : null;
 }
 
-function aplicarFiltrosHome(tbody) {
-  const cidadeFiltro = (document.getElementById("cidade")?.value ?? "")
-    .trim()
-    .toLowerCase();
-  const bairroFiltro = (document.getElementById("bairro")?.value ?? "")
-    .trim()
-    .toLowerCase();
-  const tipoFiltro = (document.getElementById("tipo")?.value ?? "")
-    .trim()
-    .toUpperCase();
-  const precoMin = parseNumeroFiltro(document.getElementById("precoMin")?.value);
-  const precoMax = parseNumeroFiltro(document.getElementById("precoMax")?.value);
-  const quartosFiltro = document.getElementById("quartos")?.value ?? "";
-
-  const filtrados = itensHome.filter((item) => {
-    if (cidadeFiltro && item.cidade && item.cidade.toLowerCase() !== cidadeFiltro) {
-      return false;
-    }
-    if (bairroFiltro && !item.bairro.toLowerCase().includes(bairroFiltro)) {
-      return false;
-    }
-    if (tipoFiltro && item.tipoEnum !== tipoFiltro) {
-      return false;
-    }
-
-    if (precoMin != null && precoMin > 0) {
-      if (item.preco == null || item.preco < precoMin) return false;
-    }
-    if (precoMax != null && precoMax > 0) {
-      if (item.preco == null || item.preco > precoMax) return false;
-    }
-
-    if (quartosFiltro) {
-      if (quartosFiltro === "3" || quartosFiltro === "3+") {
-        if (item.quartos < 3) return false;
-      } else if (item.quartos !== Number(quartosFiltro)) {
-        return false;
-      }
-    }
-
-    return true;
+function limparFiltrosHome(tbody) {
+  const campos = ["cidade", "bairro", "tipo", "precoMin", "precoMax", "quartos"];
+  campos.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
   });
-
-  renderizarResultados(tbody, filtrados);
+  renderizarResultados(tbody, itensHome);
 }
 
 async function buscarAnunciosPublicados() {
@@ -458,17 +421,26 @@ export async function inicializarHome(usuarioAtual = null) {
       aplicarFiltrosHome(tbody);
     });
     document
-      .getElementById("cidade")
-      ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
+        .getElementById("cidade")
+        ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
     document
-      .getElementById("bairro")
-      ?.addEventListener("input", () => aplicarFiltrosHome(tbody));
+        .getElementById("bairro")
+        ?.addEventListener("input", () => aplicarFiltrosHome(tbody));
     document
-      .getElementById("tipo")
-      ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
+        .getElementById("tipo")
+        ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
     document
-      .getElementById("quartos")
-      ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
+        .getElementById("precoMin")
+        ?.addEventListener("input", () => aplicarFiltrosHome(tbody));
+    document
+        .getElementById("precoMax")
+        ?.addEventListener("input", () => aplicarFiltrosHome(tbody));
+    document
+        .getElementById("quartos")
+        ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
+    document
+        .getElementById("btn-limpar-filtros")
+        ?.addEventListener("click", () => limparFiltrosHome(tbody));
   }
 
   if (!tbody.dataset.eventosMapaRegistrados) {
