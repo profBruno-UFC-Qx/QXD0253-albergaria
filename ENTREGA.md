@@ -68,6 +68,7 @@ O banco de demonstração contém contas de teste, mas o repositório não docum
 Você usou alguma ferramenta de IA (ex: ChatGPT, Claude, GitHub Copilot) no desenvolvimento deste projeto? Se sim, indique qual(is) ferramenta(s), explique como você a utilizou e como ela foi capaz de ajudá-lo. Se não usou, indique "Não utilizei".
 
 Sim. Foi utilizado o GitHub Copilot, integrado ao VS Code, como apoio à investigação de erros, leitura e explicação do código, análise de fluxos de autenticação e permissões, e elaboração de documentação. As alterações e decisões do projeto devem ser revisadas e validadas pela equipe. Foi utilizado também o Claude, para dúvidas sobre o Boostrap, o Gemini, para dúvidas sobre JavaScript, o Leo, para dúvidas sobre JavaScript, e com menção honrosa o GPT porque ele foi fundamental para gerar o script para o Copilot para encontrar o erro principal da Autenticação não funcionar.
+O Gemini também foi utilizado como suporte no uso do terminal e no fluxo de versionamento com Git e GitHub — auxiliando no gerenciamento de branches, sincronização de alterações com a equipe, commits e organização de Pull Requests. Além disso, apoiou na compreensão de como as configurações do painel administrativo do Strapi (como coleções, papéis e permissões) se conectam diretamente aos arquivos e controllers do backend.
 
 ## :construction: Maiores dificuldades encontradas
 
@@ -78,6 +79,8 @@ Descreva as principais dificuldades técnicas ou de organização enfrentadas pe
 - Implementar o fluxo de anunciante, relacionando conta, anunciante, imóvel, anúncio e permissões de gerenciamento.
 - Trabalhar com o mapa interativo, coordenadas e localização, além de serviços externos de geocodificação e dados de municípios.
 - Sincronizar os estados de imóveis, anúncios, contatos e solicitações de visita entre o backend e as telas do frontend.
+- Compreender a conexão entre as configurações visuais do painel administrativo do Strapi (coleções, papéis e permissões) e a sobrescrita dos controllers em TypeScript (`contato.ts`, `visita.ts` e `favorito.ts`).
+- Garantir regras de privacidade e validação no backend para que cada usuário (interessado ou anunciante) só consiga visualizar, criar, atualizar ou remover os próprios registros.
 
 ## :warning: Limitações conhecidas
 
