@@ -87,7 +87,7 @@ export function obterUsuarioLocal() {
 
 export function encerrarSessao(destino = './login.html') {
     fazerLogout();
-    window.location.replace("fachada.html");
+    window.location.replace("index.html");
 }
 
 export function obterPaginaAtual() {
@@ -100,7 +100,7 @@ export function obterDestinoPorPerfil(user) {
     if (user?.tipo_perfil === 'ANUNCIANTE') {
         return "./painel.html";
     }
-    return 'index.html';
+    return 'buscar.html';
 }
 
 export function obterDestinoPosLogin(user) {

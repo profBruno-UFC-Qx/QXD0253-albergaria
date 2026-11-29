@@ -21,6 +21,20 @@ const AUTHENTICATED_ACTIONS = [
 ];
 
 const ANUNCIANTE_ACTIONS = [
+  // Imóveis
+  'api::imovel.imovel.find',
+  'api::imovel.imovel.findOne',
+  'api::imovel.imovel.create',
+  'api::imovel.imovel.update',
+  'api::imovel.imovel.delete',
+  // Anúncios
+  'api::anuncio.anuncio.find',
+  'api::anuncio.anuncio.findOne',
+  'api::anuncio.anuncio.create',
+  'api::anuncio.anuncio.update',
+  'api::anuncio.anuncio.delete',
+  // Upload de mídias
+  'plugin::upload.content-api.upload',
   // Contatos / Mensagens recebidos
   'api::contato.contato.find',
   'api::contato.contato.findOne',
@@ -34,27 +48,27 @@ const ANUNCIANTE_ACTIONS = [
 ];
 
 async function garantirPermissoes(
-    strapi: Core.Strapi,
-    roleType: string,
-    actions: string[]
+  strapi: Core.Strapi,
+  roleType: string,
+  actions: string[]
 ) {
   const role = await strapi.db
-      .query('plugin::users-permissions.role')
-      .findOne({
-        where: { type: roleType },
-        populate: ['permissions'],
-      });
+    .query('plugin::users-permissions.role')
+    .findOne({
+      where: { type: roleType },
+      populate: ['permissions'],
+    });
 
   if (!role) {
     return;
   }
 
   const existingPermissions: Array<{ action?: string }> =
-      role.permissions ?? [];
+    role.permissions ?? [];
   const existingActions = new Set(
-      existingPermissions
-          .map((permission) => permission.action)
-          .filter((action): action is string => Boolean(action))
+    existingPermissions
+      .map((permission) => permission.action)
+      .filter((action): action is string => Boolean(action))
   );
 
   for (const action of actions) {
@@ -83,20 +97,28 @@ export default {
 
         try {
           const role = await strapi.db
-              .query('plugin::users-permissions.role')
-              .findOne({ where: { type: 'anunciante' } });
+            .query('plugin::users-permissions.role')
+            .findOne({ where: { type: 'anunciante' } });
           strapi.log.info(`[afterCreate user] role encontrado: ${role?.id}`);
           if (!role) return;
 
           const anunciante = await strapi
-              .documents('api::anunciante.anunciante')
-              .create({
-                data: { nome: result.nome, telefone: result.telefone },
-              });
+            .documents('api::anunciante.anunciante')
+            .create({
+              data: {
+                nome: result.nome,
+                telefone: result.telefone,
+                status_verificacao: 'PENDENTE',
+              },
+              status: 'published',
+            });
 
-          await strapi.db.query('plugin::users-permissions.user').update({
-            where: { id: result.id },
-            data: { role: role.id, anunciante: anunciante.id },
+          await strapi.documents('plugin::users-permissions.user').update({
+            documentId: result.documentId,
+            data: {
+              role: role.id,
+              anunciante: anunciante.documentId,
+            },
           });
         } catch (error) {
           strapi.log.error('Erro ao configurar usuário anunciante:', error);
@@ -109,8 +131,8 @@ export default {
       await garantirPermissoes(strapi, 'anunciante', ANUNCIANTE_ACTIONS);
     } catch (error) {
       strapi.log.error(
-          'Erro ao configurar permissões automáticas no bootstrap:',
-          error
+        'Erro ao configurar permissões automáticas no bootstrap:',
+        error
       );
     }
   },

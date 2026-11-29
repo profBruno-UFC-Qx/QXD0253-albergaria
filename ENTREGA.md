@@ -2,8 +2,6 @@
 
 ## :computer: Como executar o projeto
 
-Descreva os pré-requisitos (linguagem/SDK e versão, ferramentas necessárias) e o passo a passo completo para compilar e rodar o projeto localmente.
-
 ### Como executar o projeto
 
 #### Pré-requisitos
@@ -50,8 +48,6 @@ Abra `http://localhost:5500/index.html`. Também é possível servir a pasta `fr
 
 ## :key: Credenciais de acesso para teste
 
-Informe login e senha (ou instrução equivalente) para cada papel de usuário da aplicação. Se o projeto não possui autenticação, indique explicitamente "Não se aplica" e explique por quê.
-
 ### Credenciais de acesso para teste
 
 | Perfil | Acesso |
@@ -61,18 +57,16 @@ Informe login e senha (ou instrução equivalente) para cada papel de usuário d
 | Anunciante | Cadastre uma conta em `frontend/cadastro.html`, selecione “Anunciante” e entre com as credenciais escolhidas. O banco de demonstração inclui esse role. |
 | Administrador | Acesse `http://localhost:1337/admin`. A conta administrativa do Strapi é separada dos perfis da aplicação. |
 
-O banco de demonstração contém contas de teste, mas o repositório não documenta logins e senhas para elas. As senhas ficam armazenadas como hashes e não podem ser recuperadas do banco. Para a entrega, a equipe deve fornecer credenciais de teste válidas por um canal apropriado ou criar novas contas. Não inclua senhas reais neste arquivo nem no Git.
+#### Login do Strapi
+- login: cesario.0324@alu.ufc.br
+- senha: Aa135798642
 
 ## :robot: Uso de ferramentas de Inteligência Artificial
-
-Você usou alguma ferramenta de IA (ex: ChatGPT, Claude, GitHub Copilot) no desenvolvimento deste projeto? Se sim, indique qual(is) ferramenta(s), explique como você a utilizou e como ela foi capaz de ajudá-lo. Se não usou, indique "Não utilizei".
 
 Sim. Foi utilizado o GitHub Copilot, integrado ao VS Code, como apoio à investigação de erros, leitura e explicação do código, análise de fluxos de autenticação e permissões, e elaboração de documentação. As alterações e decisões do projeto devem ser revisadas e validadas pela equipe. Foi utilizado também o Claude, para dúvidas sobre o Boostrap, o Gemini, para dúvidas sobre JavaScript, o Leo, para dúvidas sobre JavaScript, e com menção honrosa o GPT porque ele foi fundamental para gerar o script para o Copilot para encontrar o erro principal da Autenticação não funcionar.
 O Gemini também foi utilizado como suporte no uso do terminal e no fluxo de versionamento com Git e GitHub — auxiliando no gerenciamento de branches, sincronização de alterações com a equipe, commits e organização de Pull Requests. Além disso, apoiou na compreensão de como as configurações do painel administrativo do Strapi (como coleções, papéis e permissões) se conectam diretamente aos arquivos e controllers do backend.
 
 ## :construction: Maiores dificuldades encontradas
-
-Descreva as principais dificuldades técnicas ou de organização enfrentadas pela equipe durante o desenvolvimento.
 
 - Integrar o frontend estático em JavaScript ES Modules com a API REST do Strapi, incluindo autenticação, armazenamento da sessão e redirecionamentos após o login.
 - Configurar e manter coerentes os papéis e permissões do Strapi, que são persistidos no banco, com os perfis e regras da aplicação.
@@ -84,18 +78,12 @@ Descreva as principais dificuldades técnicas ou de organização enfrentadas pe
 
 ## :warning: Limitações conhecidas
 
-Liste bugs conhecidos ou funcionalidades que não foram implementadas, se houver.
-
 - A URL da API está fixa em `http://localhost:1337/api`; uma implantação em outro endereço requer configuração específica.
 - O mapa depende de serviços externos, como os tiles do OpenStreetMap, e de permissão do navegador para acessar a localização atual. O agrupamento de marcadores por clusters previsto na proposta não está configurado na implementação atual.
 - A proposta prevê funções administrativas de moderação e gerenciamento. O perfil `ADMINISTRADOR` não aparece no enum `tipo_perfil` da aplicação; o administrador do Strapi pertence ao sistema administrativo separado.
-- O helper de logout em `frontend/js/auth.js` redireciona para `fachada.html`, arquivo que não está presente no frontend. Esse destino deve ser corrigido para uma página existente.
-- O `backend/package.json` não define um comando de testes automatizados e não foi encontrada uma suíte de testes no repositório.
-- Não há credenciais de teste em texto claro documentadas; elas precisam ser fornecidas pela equipe ou criadas durante os testes.
+- O `backend/package.json` não define um comando de testes automatizados.
 
 ## :desktop_computer: Tecnologias e bibliotecas utilizadas
-
-Liste as tecnologias, bibliotecas e serviços utilizados (ex: Jetpack Compose ou Views/XML, Room, Retrofit, Firebase, etc.).
 
 - **Backend:** Strapi 5.61.0, plugin `@strapi/plugin-users-permissions` 5.61.0, Node.js, TypeScript e API REST.
 - **Banco de dados:** SQLite, acessado pelo pacote `better-sqlite3`.
