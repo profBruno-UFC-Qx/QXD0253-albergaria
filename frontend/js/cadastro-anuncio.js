@@ -147,17 +147,24 @@ export function inicializarCadastroAnuncio() {
 
             const params = new URLSearchParams();
             params.set("filters[anunciante][documentId][$eq]", anuncianteId);
+            params.set("filters[status_imovel][$eq]", "DISPONIVEL");
             params.set("populate[0]", "midia");
+            params.set("populate[1]", "anuncios");
             params.set("sort", "createdAt:desc");
             params.set("status", "published");
             params.set("pagination[pageSize]", "100");
 
             const resposta = await buscarJson(`${API_IMOVEIS}?${params}`, token);
-            const lista = Array.isArray(resposta.data) ? resposta.data : [];
+            const brutos = Array.isArray(resposta.data) ? resposta.data : [];
+            const lista = brutos.filter((imovel) => {
+                const statusImovel = String(imovel.status_imovel ?? "").trim().toUpperCase();
+                const temAnuncio = Array.isArray(imovel.anuncios) && imovel.anuncios.length > 0;
+                return statusImovel === "DISPONIVEL" && !temAnuncio;
+            });
             imoveisCarregados = lista;
 
             if (lista.length === 0) {
-                mensagemTabela(tbody, "Nenhum imóvel publicado encontrado.");
+                mensagemTabela(tbody, "Nenhum imóvel disponível para anunciar.");
                 return;
             }
 
