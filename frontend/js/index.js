@@ -49,6 +49,25 @@ function criarElemento(tag, { className = "", text = "", attrs = {} } = {}, filh
   return el;
 }
 
+function preencherSelect(select, opcoes, placeholder = null) {
+  if (!select) return;
+  const fragment = document.createDocumentFragment();
+
+  if (placeholder) {
+    fragment.appendChild(
+      criarElemento("option", { text: placeholder, attrs: { value: "" } })
+    );
+  }
+
+  opcoes.forEach(({ value, text }) => {
+    fragment.appendChild(
+      criarElemento("option", { text, attrs: { value } })
+    );
+  });
+
+  select.replaceChildren(fragment);
+}
+
 function formatarPreco(valor) {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -133,19 +152,63 @@ function preencherFiltroTipo() {
   if (!select) return;
 
   const atual = select.value;
-  const opcoes = [
-    criarElemento("option", { text: "Todos os tipos", attrs: { value: "" } }),
-    ...TIPOS_IMOVEL.map((rotulo) =>
-      criarElemento("option", {
-        text: rotulo,
-        attrs: { value: rotuloParaEnum(rotulo) },
-      })
-    ),
-  ];
+  preencherSelect(
+    select,
+    TIPOS_IMOVEL.map((rotulo) => ({
+      value: rotuloParaEnum(rotulo),
+      text: rotulo,
+    })),
+    "Todos os tipos"
+  );
 
-  select.replaceChildren(...opcoes);
   if (atual && [...select.options].some((o) => o.value === atual)) {
     select.value = atual;
+  }
+}
+
+async function carregarCidadesFiltro(uf) {
+  const selCidade = document.getElementById("cidade");
+  if (!selCidade) return;
+
+  preencherSelect(selCidade, [], "Todas as cidades");
+  if (!uf) return;
+
+  selCidade.disabled = true;
+  try {
+    const r = await fetch(
+      `https://servicodados.ibge.gov.br/api/v1/localidades/estados/${encodeURIComponent(uf)}/municipios?orderBy=nome`
+    );
+    const cidades = await r.json();
+    preencherSelect(
+      selCidade,
+      cidades.map((c) => ({ value: c.nome, text: c.nome })),
+      "Todas as cidades"
+    );
+  } catch (err) {
+    console.error("Erro ao carregar cidades do IBGE:", err);
+  } finally {
+    selCidade.disabled = false;
+  }
+}
+
+async function carregarEstadosFiltro() {
+  const selEstado = document.getElementById("estado");
+  if (!selEstado) return;
+
+  try {
+    const r = await fetch(
+      "https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome"
+    );
+    const estados = await r.json();
+    preencherSelect(
+      selEstado,
+      estados.map((e) => ({ value: e.sigla, text: e.nome })),
+      "Todos os estados"
+    );
+    selEstado.value = "";
+    await carregarCidadesFiltro("");
+  } catch (err) {
+    console.error("Erro ao carregar estados do IBGE:", err);
   }
 }
 
@@ -361,13 +424,100 @@ function parseNumeroFiltro(valorRaw) {
   return Number.isFinite(num) ? num : null;
 }
 
-function limparFiltrosHome(tbody) {
-  const campos = ["cidade", "bairro", "tipo", "precoMin", "precoMax", "quartos"];
-  campos.forEach((id) => {
+function temAlgumFiltroAtivo() {
+  const estado = (document.getElementById("estado")?.value ?? "").trim();
+  const cidade = (document.getElementById("cidade")?.value ?? "").trim();
+  const bairro = (document.getElementById("bairro")?.value ?? "").trim();
+  const tipo = (document.getElementById("tipo")?.value ?? "").trim();
+  const precoMin = parseNumeroFiltro(document.getElementById("precoMin")?.value);
+  const precoMax = parseNumeroFiltro(document.getElementById("precoMax")?.value);
+  const quartos = (document.getElementById("quartos")?.value ?? "").trim();
+
+  return Boolean(
+    estado ||
+    cidade ||
+    bairro ||
+    tipo ||
+    (precoMin != null && precoMin > 0) ||
+    (precoMax != null && precoMax > 0) ||
+    quartos
+  );
+}
+
+function exibirEstadoSemFiltro(tbody) {
+  atualizarTituloResultados(0);
+  atualizarMapaResultados([]);
+  mensagemTabela(tbody, "Selecione ao menos um filtro para visualizar os imóveis.");
+}
+
+function aplicarFiltrosHome(tbody) {
+  if (!temAlgumFiltroAtivo()) {
+    exibirEstadoSemFiltro(tbody);
+    return;
+  }
+
+  const estadoFiltro = (document.getElementById("estado")?.value ?? "")
+    .trim()
+    .toUpperCase();
+  const cidadeFiltro = (document.getElementById("cidade")?.value ?? "")
+    .trim()
+    .toLowerCase();
+  const bairroFiltro = (document.getElementById("bairro")?.value ?? "")
+    .trim()
+    .toLowerCase();
+  const tipoFiltro = (document.getElementById("tipo")?.value ?? "")
+    .trim()
+    .toUpperCase();
+  const precoMin = parseNumeroFiltro(document.getElementById("precoMin")?.value);
+  const precoMax = parseNumeroFiltro(document.getElementById("precoMax")?.value);
+  const quartosFiltro = document.getElementById("quartos")?.value ?? "";
+
+  const filtrados = itensHome.filter((item) => {
+    if (estadoFiltro && item.estado.toUpperCase() !== estadoFiltro) {
+      return false;
+    }
+    if (cidadeFiltro && item.cidade.toLowerCase() !== cidadeFiltro) {
+      return false;
+    }
+    if (bairroFiltro && !item.bairro.toLowerCase().includes(bairroFiltro)) {
+      return false;
+    }
+    if (tipoFiltro && item.tipoEnum !== tipoFiltro) {
+      return false;
+    }
+
+    if (precoMin != null && precoMin > 0) {
+      if (item.preco == null || item.preco < precoMin) return false;
+    }
+    if (precoMax != null && precoMax > 0) {
+      if (item.preco == null || item.preco > precoMax) return false;
+    }
+
+    if (quartosFiltro) {
+      if (quartosFiltro === "3" || quartosFiltro === "3+") {
+        if (item.quartos < 3) return false;
+      } else if (item.quartos !== Number(quartosFiltro)) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+
+  renderizarResultados(tbody, filtrados);
+}
+
+async function limparFiltrosHome(tbody) {
+  const selEstado = document.getElementById("estado");
+  if (selEstado) selEstado.value = "";
+  await carregarCidadesFiltro("");
+
+  ["bairro", "tipo", "precoMin", "precoMax", "quartos"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
-  renderizarResultados(tbody, itensHome);
+
+  exibirEstadoSemFiltro(tbody);
 }
 
 async function buscarAnunciosPublicados() {
@@ -420,27 +570,31 @@ export async function inicializarHome(usuarioAtual = null) {
       e.preventDefault();
       aplicarFiltrosHome(tbody);
     });
+    document.getElementById("estado")?.addEventListener("change", async (e) => {
+      await carregarCidadesFiltro(e.target.value);
+      aplicarFiltrosHome(tbody);
+    });
     document
-        .getElementById("cidade")
-        ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
+      .getElementById("cidade")
+      ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
     document
-        .getElementById("bairro")
-        ?.addEventListener("input", () => aplicarFiltrosHome(tbody));
+      .getElementById("bairro")
+      ?.addEventListener("input", () => aplicarFiltrosHome(tbody));
     document
-        .getElementById("tipo")
-        ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
+      .getElementById("tipo")
+      ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
     document
-        .getElementById("precoMin")
-        ?.addEventListener("input", () => aplicarFiltrosHome(tbody));
+      .getElementById("precoMin")
+      ?.addEventListener("input", () => aplicarFiltrosHome(tbody));
     document
-        .getElementById("precoMax")
-        ?.addEventListener("input", () => aplicarFiltrosHome(tbody));
+      .getElementById("precoMax")
+      ?.addEventListener("input", () => aplicarFiltrosHome(tbody));
     document
-        .getElementById("quartos")
-        ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
+      .getElementById("quartos")
+      ?.addEventListener("change", () => aplicarFiltrosHome(tbody));
     document
-        .getElementById("btn-limpar-filtros")
-        ?.addEventListener("click", () => limparFiltrosHome(tbody));
+      .getElementById("btn-limpar-filtros")
+      ?.addEventListener("click", () => limparFiltrosHome(tbody));
   }
 
   if (!tbody.dataset.eventosMapaRegistrados) {
@@ -458,7 +612,8 @@ export async function inicializarHome(usuarioAtual = null) {
 
   try {
     itensHome = await buscarAnunciosPublicados();
-    renderizarResultados(tbody, itensHome);
+    await carregarEstadosFiltro();
+    exibirEstadoSemFiltro(tbody);
   } catch (err) {
     console.error(err);
     atualizarTituloResultados(0);
