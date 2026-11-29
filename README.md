@@ -1,4 +1,4 @@
-# :checkered_flag: NOME DO PROJETO
+# :checkered_flag: Albergaria
 
 O Albergaria é uma plataforma web criada para facilitar a busca e a divulgação de imóveis disponíveis para aluguel. A aplicação reúne anúncios em um só lugar e permite que as pessoas encontrem opções de acordo com suas necessidades, consultando informações como tipo de imóvel, preço, localização e características.
 
