@@ -1,0 +1,35 @@
+{
+  "collectionName": "components_localizacao_enderecos",
+  "info": {
+    "displayName": "endereco",
+    "icon": "pinMap"
+  },
+  "options": {},
+  "attributes": {
+    "cidade": {
+      "type": "string",
+      "required": true
+    },
+    "bairro": {
+      "type": "string",
+      "required": true
+    },
+    "estado": {
+      "type": "string",
+      "required": true
+    },
+    "logradouro": {
+      "type": "string",
+      "required": true
+    },
+    "latitude": {
+      "type": "decimal",
+      "required": true
+    },
+    "longitude": {
+      "type": "decimal",
+      "required": true
+    }
+  },
+  "config": {}
+}

@@ -1,0 +1,262 @@
+.bg-claro{
+  background-color: #90ee90;
+}
+
+.bg-site{
+  background-color: #e2fee2;
+}
+
+.banner-img {
+    width: 100%;
+    height:200px;
+    overflow: hidden;    
+}
+
+.banner-img img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.img-aptos{
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.img-tabela{
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+}
+
+.img-rosto{
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.img-exibicao{
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.btn-galeria-mais{
+  width: 100%;
+  height: 112px;
+  overflow: hidden;
+  position: relative;
+}
+
+.img-galeria-mais{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.45);
+}
+
+.rotulo-galeria-mais{
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+.moldura-modal-foto{
+  min-height: 320px;
+}
+
+.img-modal-ativa{
+  max-height: 440px;
+  object-fit: contain;
+}
+
+.img-modal-thumb{
+  width: 100%;
+  height: 76px;
+  object-fit: cover;
+}
+
+.tabela-selecao-imoveis{
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.coluna-mensagem-contato{
+  width: 180px;
+  max-width: 180px;
+}
+
+.texto-mensagem-modal{
+  white-space: pre-line;
+}
+
+.linha-anuncio-clicavel{
+  cursor: pointer;
+  user-select: none;
+}
+
+.popup-mapa-wrap{
+  font-family: sans-serif;
+}
+
+.popup-mapa-preco{
+  color: #1b4d3e;
+  font-weight: bold;
+}
+
+.popup-mapa-bairro{
+  color: #555;
+}
+
+.card-aptos{
+  margin: 10px;
+}
+
+@media (min-width: 425px) {
+  .card-login {
+    width: 400px;
+  }
+  .card-cadastro{
+    width: 400px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .card-login {
+    width: 800px;
+  }
+  .card-cadastro{
+    width: 800px;
+  }
+  
+}
+
+.btn-primario {
+  background-color: green;
+  border-color: green;
+}
+
+.btn-primario:hover,
+.btn-primario:focus {
+  background-color: #006400;
+  border-color: #004d00;
+}
+
+.border-claro {
+  border-color: #90ee90;
+}
+
+#map{
+  width: 100%;
+  height: 400px;
+  border-radius: 12px;
+}
+
+#map-detalhes{
+  height: 220px;
+  border-radius: 12px;
+}
+
+#fachada {
+  text-align: center;
+  padding-bottom: 20px;
+}
+
+#fachada img {
+  display: block;
+  width: 100vw;
+  height: auto;
+  z-index: 0;
+}
+
+#fachada-bloco {
+  width: 90%;
+  bottom: 0;
+  border-top-right-radius: 10%;
+  border-top-left-radius: 10%;
+  border-bottom-left-radius: 4%;
+  border-bottom-right-radius: 4%;
+  text-align: center;
+  font-size: 1.2rem;
+  z-index: 1;
+  margin-bottom: 0;
+}
+
+#fachada-bloco p {
+  width: 80%;
+}
+
+#filler-div {
+  height: 30vh;
+}
+
+#imovel-pesquisa {
+  width: 100%;
+  font-size: 1.2rem;
+
+}
+.avatar-iniciais {
+  width: 64px;
+  height: 64px;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.favorito-thumb {
+  width: 88px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+#map-marcador{
+  height: 220px;
+  border-radius: 12px;
+  isolation: isolate;
+}
+
+.drop_midia{
+  min-height: 260px; 
+  cursor: pointer; 
+  border-style: dashed !important;
+}
+
+#txaDescricao{
+  resize: none;
+}
+
+.mensagem-tabela {
+  display: block;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.linha-imovel-mapa:hover {
+  background-color: #f3faf3;
+}
+
+.linha-imovel-selecionada {
+  background-color: #e2fee2 !important;
+}
+
+.thumb-resultado {
+  width: 72px;
+  height: 54px;
+}
+
+.linha-imovel-mapa {
+  cursor: pointer;
+}
+
+.linha-imovel-mapa:hover {
+  background-color: #f3faf3;
+}
+
+.linha-imovel-selecionada {
+  background-color: #e2fee2 !important;
+}
